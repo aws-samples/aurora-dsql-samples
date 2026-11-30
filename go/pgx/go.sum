@@ -4,8 +4,8 @@ github.com/aws/aws-sdk-go-v2/config v1.33.22 h1:U4aevm9PINYwCsHE6WFmL2aCxtMM1XaB
 github.com/aws/aws-sdk-go-v2/config v1.33.22/go.mod h1:TJpEQoPJXqnD4j4X6II6o5HQdFSuIYBkGpqtNTyyp90=
 github.com/aws/aws-sdk-go-v2/credentials v1.21.4 h1:FWXJfHDIHV4r5GfgOqvkr+4EddYMT9ZRzIemxwoiPzg=
 github.com/aws/aws-sdk-go-v2/credentials v1.21.4/go.mod h1:1+m37dCFDT1N/gqK2/qJcRfDF7j7/MEDZqf2fzr40XU=
-github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.12 h1:+JgoSr2yGifRr3m8c5DB/GO4eDVUKgL7ruGdc26lgP8=
-github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.12/go.mod h1:zHx9n8Y2DgbSSBIiPjdI4dftw3y+2Os18kN0rKayHOs=
+github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.13 h1:KRHJ63PO/nG2KHfBYXhXGzWUSAHd62oc+G8J4DymFg0=
+github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.13/go.mod h1:ntTLGK6Cry5Air+VKiNQ1ktI9S5dt1suX6Q8xMcIbEk=
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.10 h1:EwVFH5FBnAzlLhJUtQkKMPDd/8D3duH3jka/Hy6wEdE=
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.10/go.mod h1:ACoxGTUf7GMfdWPLWl81qBELG9pSsaAIuJ6C8aqXuTk=
 github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.13 h1:ZFqKPVQYSIYOXVoG/YRGXYNPqcGslzu/N2J3kev/Djc=
