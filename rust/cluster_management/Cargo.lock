@@ -122,9 +122,9 @@ dependencies = [
 
 [[package]]
 name = "aws-sdk-dsql"
-version = "1.83.0"
+version = "1.84.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c59bfcdf01abbc1a3230f3f9d984c715cdeb2e5f457bd9e970683f0703a9647a"
+checksum = "9f384ae83d86a14befe105eebf4fbd12f60e5b82a90e8e607c5a3754b0e130df"
 dependencies = [
  "arc-swap",
  "aws-credential-types",
