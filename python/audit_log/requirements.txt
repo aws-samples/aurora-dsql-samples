@@ -1,0 +1,4 @@
+aurora-dsql-python-connector
+psycopg[binary]>=3.3.8
+psycopg-pool>=3.3.3
+pytest>=9.2.0

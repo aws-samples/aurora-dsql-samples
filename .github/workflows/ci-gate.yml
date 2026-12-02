@@ -55,6 +55,7 @@ jobs:
       lambda-nodejs: ${{ steps.detect.outputs.lambda-nodejs }}
       php-pdo-pgsql: ${{ steps.detect.outputs.php-pdo-pgsql }}
       python-asyncpg: ${{ steps.detect.outputs.python-asyncpg }}
+      python-audit-log: ${{ steps.detect.outputs.python-audit-log }}
       python-cm: ${{ steps.detect.outputs.python-cm }}
       python-psycopg2: ${{ steps.detect.outputs.python-psycopg2 }}
       python-psycopg3: ${{ steps.detect.outputs.python-psycopg3 }}
@@ -105,6 +106,7 @@ jobs:
               'lambda-nodejs': ['lambda/'],
               'php-pdo-pgsql': ['php/pdo-pgsql/'],
               'python-asyncpg': ['python/asyncpg/'],
+              'python-audit-log': ['python/audit_log/', '.github/workflows/python-audit-log-integ-tests.yml'],
               'python-cm': ['python/cluster_management/'],
               'python-psycopg2': ['python/psycopg2/'],
               'python-psycopg3': ['python/psycopg/'],
@@ -407,6 +409,16 @@ jobs:
     permissions:
       id-token: write # required by aws-actions/configure-aws-credentials
 
+  python-audit-log:
+    needs: changes
+    if: needs.changes.outputs.run-integration == 'true' && needs.changes.outputs.python-audit-log == 'true'
+    uses: ./.github/workflows/python-audit-log-integ-tests.yml
+    with:
+      checkout-ref: ${{ needs.changes.outputs.checkout-ref }}
+    secrets: inherit
+    permissions:
+      id-token: write # required by aws-actions/configure-aws-credentials
+
   python-cm:
     needs: changes
     if: needs.changes.outputs.run-integration == 'true' && needs.changes.outputs.python-cm == 'true'
@@ -614,6 +626,7 @@ jobs:
       - lambda-nodejs
       - php-pdo-pgsql
       - python-asyncpg
+      - python-audit-log
       - python-cm
       - python-psycopg2
       - python-psycopg3
