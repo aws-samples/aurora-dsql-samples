@@ -8,10 +8,10 @@ updates:
     open-pull-requests-limit: 10
   - package-ecosystem: "nuget"
     # NuGet follows solution and project references, so each build needs one
-    # entry point. InventoryApi.IntegrationTests references the API project.
+    # entry point. The ef-core example is synced from aurora-dsql-orms, which
+    # owns its versions, so it is not listed here.
     directories:
       - "/dotnet/*"
-      - "/dotnet/ef-core/examples/InventoryApi.IntegrationTests"
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10
@@ -36,6 +36,9 @@ updates:
   - package-ecosystem: "npm"
     directories:
       - "**/*"
+    # Synced from aurora-dsql-connectors, which owns its versions.
+    exclude-paths:
+      - "javascript/postgres-js/src/alternatives/websocket/**"
     schedule:
       interval: "daily"
     open-pull-requests-limit: 10
