@@ -9,7 +9,7 @@
 
   <ItemGroup>
     <PackageReference Include="Amazon.AuroraDsql.Npgsql" Version="1.1.0" />
-    <PackageReference Include="AWSSDK.Core" Version="4.0.103" />
+    <PackageReference Include="AWSSDK.Core" Version="4.1.2" />
     <PackageReference Include="AWSSDK.DSQL" Version="4.0.103.14" />
     <PackageReference Include="Npgsql" Version="10.0.4" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.11.1" />
