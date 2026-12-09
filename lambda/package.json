@@ -8,6 +8,6 @@
   },
   "dependencies": {
     "aws-cdk": "2.1148.0",
-    "aws-cdk-lib": "^2.275.0"
+    "aws-cdk-lib": "^2.278.0"
   }
 }
