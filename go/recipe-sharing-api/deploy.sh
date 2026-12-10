@@ -216,8 +216,30 @@ ok "Package created: ${ZIP_NAME}"
 # ---------------------------------------------------------------------------
 # Step 5: Create the S3 bucket if it does not exist
 # ---------------------------------------------------------------------------
+# SECURITY: The bucket name is predictable (it is derived from the account ID,
+# region, and stack name). S3 bucket names live in a single global namespace, so
+# another AWS account could pre-create this exact name ("bucket sniping" /
+# shadow resource) and grant us access. If we blindly uploaded the Lambda
+# package to it, that account would control the code our Lambda runs with the
+# API's access to the Aurora DSQL cluster. We therefore never touch this bucket
+# without first proving it is owned by THIS account. --expected-bucket-owner
+# makes S3 return 403 unless the bucket is owned by $ACCOUNT.
 info "Checking S3 deployment bucket..."
-if ! aws s3api head-bucket --bucket "$S3_BUCKET" --region "$REGION" 2>/dev/null; then
+if aws s3api head-bucket --bucket "$S3_BUCKET" --region "$REGION" \
+    --expected-bucket-owner "$ACCOUNT" 2>/dev/null; then
+  ok "S3 bucket already exists and is owned by this account"
+else
+  # The owner-constrained check failed. Before creating, distinguish "exists but
+  # owned by someone else" from "does not exist": if a plain head-bucket (no
+  # owner constraint) succeeds, the bucket exists under a different account and
+  # we must refuse rather than upload into a bucket we do not control.
+  if aws s3api head-bucket --bucket "$S3_BUCKET" --region "$REGION" 2>/dev/null; then
+    err "S3 bucket '${S3_BUCKET}' exists but is NOT owned by account ${ACCOUNT}."
+    err "Another AWS account controls this bucket name. Refusing to upload the"
+    err "deployment package to a bucket this account does not own. Re-run with a"
+    err "different --stack-name to change the derived bucket name."
+    exit 1
+  fi
   info "Creating S3 bucket: ${S3_BUCKET}"
   if [[ "$REGION" == "us-east-1" ]]; then
     aws s3api create-bucket \
@@ -230,15 +252,22 @@ if ! aws s3api head-bucket --bucket "$S3_BUCKET" --region "$REGION" 2>/dev/null;
       --create-bucket-configuration LocationConstraint="$REGION" >/dev/null
   fi
   ok "S3 bucket created"
-else
-  ok "S3 bucket already exists"
 fi
 
 # ---------------------------------------------------------------------------
 # Step 6: Upload the deployment ZIP to S3
 # ---------------------------------------------------------------------------
+# SECURITY: Re-assert ownership at upload time to close the time-of-check /
+# time-of-use gap between the bucket check above and this upload. The high-level
+# `aws s3 cp` does not support --expected-bucket-owner, so use the low-level
+# s3api put-object, which fails with 403 if the bucket is not owned by $ACCOUNT.
 info "Uploading deployment package to S3..."
-aws s3 cp "${ZIP_NAME}" "s3://${S3_BUCKET}/${S3_KEY}" --region "$REGION" >/dev/null
+aws s3api put-object \
+  --bucket "$S3_BUCKET" \
+  --key "$S3_KEY" \
+  --body "${ZIP_NAME}" \
+  --region "$REGION" \
+  --expected-bucket-owner "$ACCOUNT" >/dev/null
 rm -f "${ZIP_NAME}"
 ok "Package uploaded to s3://${S3_BUCKET}/${S3_KEY}"
 
