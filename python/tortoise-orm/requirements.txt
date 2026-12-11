@@ -1,6 +1,6 @@
 # Application dependencies
 tortoise-orm[asyncpg]==1.1.9
-boto3>=1.44.19
+boto3>=1.44.20
 
 # Testing
 pytest>=9.2.0
