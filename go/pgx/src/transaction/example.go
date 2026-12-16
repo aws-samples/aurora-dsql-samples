@@ -6,18 +6,21 @@
 // Package transaction demonstrates proper transaction handling with Aurora DSQL.
 //
 // Aurora DSQL supports standard PostgreSQL transaction semantics with BEGIN, COMMIT,
-// and ROLLBACK. This example shows:
+// ROLLBACK, and SAVEPOINT. This example shows:
 //   - Starting and committing transactions
 //   - Rolling back on errors
 //   - Using pgx transaction helpers
 //   - Using occretry for OCC conflict handling
+//   - Using savepoints (pgx nested transactions) for partial rollback
 //
 // DSQL transaction limits:
 //   - Maximum 3,000 rows modified per transaction
 //   - Maximum 10 MiB data size per transaction
 //   - Maximum 5 minute transaction duration
 //
-// DSQL does not support SAVEPOINT (partial rollbacks are not available).
+// Savepoints can only be used inside a transaction block. ROLLBACK TO SAVEPOINT
+// cannot recover from an OCC conflict (SQLSTATE 40001); roll back and retry the
+// whole transaction instead.
 package transaction
 
 import (
@@ -155,6 +158,76 @@ func transferFundsWithCallback(ctx context.Context, pool *pgxpool.Pool, fromID, 
 	})
 }
 
+// transferFundsWithFee demonstrates a savepoint for partial rollback.
+// The transfer runs in the outer transaction. The fee is charged in a nested
+// transaction, which pgx implements with SAVEPOINT. If the fee would overdraw
+// the sender, only the fee is rolled back (ROLLBACK TO SAVEPOINT) and the
+// transfer still commits.
+//
+// OCC conflicts cannot be recovered by rolling back to a savepoint. Errors are
+// returned from the callback so that occretry.WithRetry rolls back and retries
+// the whole transaction.
+func transferFundsWithFee(ctx context.Context, pool *pgxpool.Pool, fromID, toID string, amount, fee int) (feeCharged bool, err error) {
+	err = occretry.WithRetry(ctx, pool, occretry.DefaultConfig(), func(tx pgx.Tx) error {
+		feeCharged = false
+
+		var newFromBalance int
+		err := tx.QueryRow(ctx,
+			`UPDATE account SET balance = balance - $1 WHERE id = $2 RETURNING balance`,
+			amount, fromID,
+		).Scan(&newFromBalance)
+		if err != nil {
+			return fmt.Errorf("failed to debit account: %w", err)
+		}
+
+		if newFromBalance < 0 {
+			return fmt.Errorf("insufficient funds: balance would be %d", newFromBalance)
+		}
+
+		_, err = tx.Exec(ctx,
+			`UPDATE account SET balance = balance + $1 WHERE id = $2`,
+			amount, toID,
+		)
+		if err != nil {
+			return fmt.Errorf("failed to credit account: %w", err)
+		}
+
+		// Begin on a pgx.Tx issues SAVEPOINT.
+		feeTx, err := tx.Begin(ctx)
+		if err != nil {
+			return fmt.Errorf("failed to create savepoint: %w", err)
+		}
+
+		var balanceAfterFee int
+		err = feeTx.QueryRow(ctx,
+			`UPDATE account SET balance = balance - $1 WHERE id = $2 RETURNING balance`,
+			fee, fromID,
+		).Scan(&balanceAfterFee)
+		if err != nil {
+			return fmt.Errorf("failed to charge fee: %w", err)
+		}
+
+		if balanceAfterFee < 0 {
+			// Rollback on the nested transaction issues ROLLBACK TO SAVEPOINT,
+			// which undoes the fee but keeps the transfer.
+			if err := feeTx.Rollback(ctx); err != nil {
+				return fmt.Errorf("failed to roll back to savepoint: %w", err)
+			}
+			return nil
+		}
+
+		// Commit on the nested transaction issues RELEASE SAVEPOINT. The fee
+		// commits with the outer transaction.
+		if err := feeTx.Commit(ctx); err != nil {
+			return fmt.Errorf("failed to release savepoint: %w", err)
+		}
+		feeCharged = true
+		return nil
+	})
+
+	return feeCharged, err
+}
+
 // getBalance retrieves an account's current balance.
 func getBalance(ctx context.Context, pool *pgxpool.Pool, accountID string) (int, error) {
 	var balance int
@@ -233,6 +306,36 @@ func Example() error {
 	}
 
 	fmt.Println("Balances unchanged after failed transfer:")
+	aliceBalance, _ = getBalance(ctx, pool, aliceID)
+	bobBalance, _ = getBalance(ctx, pool, bobID)
+	fmt.Printf("  Alice: $%d\n", aliceBalance)
+	fmt.Printf("  Bob: $%d\n", bobBalance)
+
+	fmt.Println("\nTransferring $100 from Alice to Bob with a $5 fee (savepoint released)...")
+	feeCharged, err := transferFundsWithFee(ctx, pool, aliceID, bobID, 100, 5)
+	if err != nil {
+		return fmt.Errorf("transfer with fee failed: %w", err)
+	}
+	if !feeCharged {
+		return fmt.Errorf("expected the fee to be charged")
+	}
+
+	fmt.Println("After transfer with fee:")
+	aliceBalance, _ = getBalance(ctx, pool, aliceID)
+	bobBalance, _ = getBalance(ctx, pool, bobID)
+	fmt.Printf("  Alice: $%d\n", aliceBalance)
+	fmt.Printf("  Bob: $%d\n", bobBalance)
+
+	fmt.Printf("\nTransferring all of Alice's $%d to Bob with a $5 fee (savepoint rolled back)...\n", aliceBalance)
+	feeCharged, err = transferFundsWithFee(ctx, pool, aliceID, bobID, aliceBalance, 5)
+	if err != nil {
+		return fmt.Errorf("transfer with fee failed: %w", err)
+	}
+	if feeCharged {
+		return fmt.Errorf("expected the fee to be rolled back")
+	}
+
+	fmt.Println("Transfer committed without the fee:")
 	aliceBalance, _ = getBalance(ctx, pool, aliceID)
 	bobBalance, _ = getBalance(ctx, pool, bobID)
 	fmt.Printf("  Alice: $%d\n", aliceBalance)
