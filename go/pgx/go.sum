@@ -4,8 +4,8 @@ github.com/aws/aws-sdk-go-v2/config v1.34.0 h1:e9KXLy40uzUB0qrodDxVMrJid5o/8c9xe
 github.com/aws/aws-sdk-go-v2/config v1.34.0/go.mod h1:h+pQQBvqsROPllPGkXnxOHlg6ImumhJwCHaPdyH80j8=
 github.com/aws/aws-sdk-go-v2/credentials v1.22.0 h1:9sMEtEn9plN3qHWH9MdsppyD4/16cZvk3x38SnWSxzU=
 github.com/aws/aws-sdk-go-v2/credentials v1.22.0/go.mod h1:wR/MQ/PpkqJguFvvgWfYfw3KpCqds7p5aMNYbuGx9v4=
-github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.16 h1:n+RIKTIFyBLO75gZZxmSwD8SGpcwa2lb0j2GZPYAkc4=
-github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.16/go.mod h1:HwH1XzFz3l2KDQWl8Q2tc19b8cKDKH51fjNfMJbsVNE=
+github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.17 h1:yyjyIJCyX6F9yxvobgnj/twahtARBjZ1+dKPcSFv99w=
+github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.17/go.mod h1:z8qJ1AqRG1w9erQDT0o6W8u+6xWZjm/coHaSEvFystE=
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.14 h1:JjUdAnz7ctGg9nBQqPTb0ehLRq4ozcesgjLBP/COibk=
 github.com/aws/aws-sdk-go-v2/feature/ec2/imds v1.20.14/go.mod h1:mmN/lwBl+goOEAExMmKGu00uLfofhTxai7tQFzOrBus=
 github.com/aws/aws-sdk-go-v2/internal/configsources v1.5.17 h1:vGpVYF/MpOuWbeeznUi4ZMu+95jRynbu3C2AItF81rE=
