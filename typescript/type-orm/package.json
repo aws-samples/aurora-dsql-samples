@@ -24,7 +24,7 @@
     "@types/pg": "^8.23.1",
     "jest": "^30.5.2",
     "reflect-metadata": "^0.2.2",
-    "typescript": "^7.0.2"
+    "typescript": "^7.1.2"
   },
   "dependencies": {
     "@aws-sdk/dsql-signer": "^3.1189.0",
