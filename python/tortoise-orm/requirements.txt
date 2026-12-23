@@ -1,5 +1,5 @@
 # Application dependencies
-tortoise-orm[asyncpg]==1.1.9
+tortoise-orm[asyncpg]==1.2.0
 boto3>=1.45.5
 
 # Testing
