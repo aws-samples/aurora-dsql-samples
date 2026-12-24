@@ -108,7 +108,7 @@ GEM
     connection_pool (3.0.2)
     crass (1.0.8)
     date (3.5.1)
-    debug (1.13.0)
+    debug (1.13.2)
       irb (~> 1.17)
       reline (>= 0.3.8)
     drb (2.2.3)
