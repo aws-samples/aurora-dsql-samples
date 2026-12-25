@@ -5,8 +5,10 @@
 Aurora DSQL engine creation with automatic IAM authentication.
 
 Uses the Aurora DSQL Python Connector (psycopg3) for token generation.
-The engine runs in AUTOCOMMIT mode because Aurora DSQL does not support
-SAVEPOINT, which SQLAlchemy's psycopg dialect uses during initialization.
+The engine runs in AUTOCOMMIT mode so that each statement commits on its
+own. Base.metadata.create_all() and drop_all() issue one DDL statement per
+table on the same connection, and Aurora DSQL allows only one DDL statement
+per transaction.
 """
 
 import os
