@@ -2,8 +2,9 @@
 
 ## Overview
 
-This code example demonstrates how to use [Atlas](https://atlasgo.io) to manage the schema of an Amazon Aurora DSQL
-cluster. You describe the schema you want in `schema.sql`, and Atlas plans the SQL that gets the cluster there.
+This code example demonstrates how to use [Atlas](https://atlasgo.io) to manage the schema of an [Amazon Aurora DSQL
+cluster](https://atlasgo.io/guides/dsql/automatic-migrations). You describe the schema you want in `schema.sql`, and
+Atlas plans the SQL that gets the cluster there.
 
 Aurora DSQL is a distributed SQL database service that provides high availability and scalability for your
 PostgreSQL-compatible applications. Aurora DSQL is not PostgreSQL, though: a transaction can hold only one DDL
