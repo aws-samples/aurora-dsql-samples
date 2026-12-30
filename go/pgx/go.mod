@@ -6,7 +6,7 @@ require (
 	github.com/aws/aws-sdk-go-v2/config v1.34.3
 	github.com/aws/aws-sdk-go-v2/feature/dsql/auth v1.2.20
 	github.com/awslabs/aurora-dsql-connectors/go/pgx v0.5.0
-	github.com/jackc/pgx/v5 v5.14.0
+	github.com/jackc/pgx/v5 v5.14.1
 )
 
 require (
