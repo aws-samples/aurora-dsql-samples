@@ -7,7 +7,9 @@ module ActiveSupport
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
-    # Manage test data explicitly for Aurora DSQL integration tests.
-    self.use_transactional_tests = false
+    # Wrap each test in a transaction that is rolled back when the test ends.
+    # Transactions that models open inside a test (for example on save) run
+    # as SAVEPOINTs, which Aurora DSQL supports.
+    self.use_transactional_tests = true
   end
 end

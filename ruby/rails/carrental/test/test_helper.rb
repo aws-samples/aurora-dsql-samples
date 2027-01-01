@@ -6,8 +6,9 @@ require "rails/test_help"
 
 module ActiveSupport
   class TestCase
-    # Aurora DSQL does not support SAVEPOINT, which Rails uses for
-    # transactional tests. Disable them so each test manages its own data.
-    self.use_transactional_tests = false
+    # Wrap each test in a transaction that is rolled back when the test ends.
+    # Transactions that models open inside a test (for example on save) run
+    # as SAVEPOINTs, which Aurora DSQL supports.
+    self.use_transactional_tests = true
   end
 end

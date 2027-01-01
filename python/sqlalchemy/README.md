@@ -79,7 +79,7 @@ pytest
 
 Aurora DSQL is PostgreSQL-compatible, so use the `postgresql+psycopg` dialect. The Aurora DSQL Python Connector handles IAM token generation automatically. Pass a connection creator to SQLAlchemy's `create_engine`.
 
-Set `isolation_level="AUTOCOMMIT"` and `autocommit=True` on the connection to avoid SQLAlchemy's psycopg dialect issuing `SAVEPOINT` during initialization:
+Set `isolation_level="AUTOCOMMIT"` and `autocommit=True` on the connection so that each statement commits on its own. `Base.metadata.create_all()` and `drop_all()` issue one DDL statement per table on the same connection, and Aurora DSQL allows only one DDL statement per transaction:
 
 ```python
 import aurora_dsql_psycopg as dsql
