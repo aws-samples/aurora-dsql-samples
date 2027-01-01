@@ -59,6 +59,7 @@ jobs:
       python-psycopg2: ${{ steps.detect.outputs.python-psycopg2 }}
       python-psycopg3: ${{ steps.detect.outputs.python-psycopg3 }}
       python-sqlalchemy: ${{ steps.detect.outputs.python-sqlalchemy }}
+      python-sqlmodel: ${{ steps.detect.outputs.python-sqlmodel }}
       python-tortoise-orm: ${{ steps.detect.outputs.python-tortoise-orm }}
       ruby-cm: ${{ steps.detect.outputs.ruby-cm }}
       ruby-pg: ${{ steps.detect.outputs.ruby-pg }}
@@ -109,6 +110,7 @@ jobs:
               'python-psycopg2': ['python/psycopg2/'],
               'python-psycopg3': ['python/psycopg/'],
               'python-sqlalchemy': ['python/sqlalchemy/'],
+              'python-sqlmodel': ['python/sqlmodel/'],
               'python-tortoise-orm': ['python/tortoise-orm/'],
               'ruby-cm': ['ruby/cluster_management/'],
               'ruby-pg': ['ruby/ruby-pg/'],
@@ -457,6 +459,16 @@ jobs:
     permissions:
       id-token: write # required by aws-actions/configure-aws-credentials
 
+  python-sqlmodel:
+    needs: changes
+    if: needs.changes.outputs.run-integration == 'true' && needs.changes.outputs.python-sqlmodel == 'true'
+    uses: ./.github/workflows/python-sqlmodel-integ-tests.yml
+    with:
+      checkout-ref: ${{ needs.changes.outputs.checkout-ref }}
+    secrets: inherit
+    permissions:
+      id-token: write # required by aws-actions/configure-aws-credentials
+
   ruby-cm:
     needs: changes
     if: needs.changes.outputs.run-integration == 'true' && needs.changes.outputs.ruby-cm == 'true'
@@ -618,6 +630,7 @@ jobs:
       - python-psycopg2
       - python-psycopg3
       - python-sqlalchemy
+      - python-sqlmodel
       - python-tortoise-orm
       - ruby-cm
       - ruby-pg

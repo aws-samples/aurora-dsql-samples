@@ -28,6 +28,7 @@ The subdirectories contain code examples for connecting and using Aurora DSQL in
 |   Python    |               [psycopg](python/psycopg/)                |
 |   Python    |              [psycopg2](python/psycopg2/)               |
 |   Python    |             [SQLAlchemy](python/sqlalchemy)             |
+|   Python    |               [SQLModel](python/sqlmodel)               |
 |   Python    |           [Tortoise ORM](python/tortoise-orm)           |
 |    Ruby     |                   [pg](ruby/ruby-pg)                    |
 |    Ruby     |                   [Rails](ruby/rails)                   |
